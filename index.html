@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniJuego de Comunicación</title>
+<style>
+  body {
+    font-family: Comic Sans MS, Arial, sans-serif;
+    background: #fffbcc;
+    text-align: center;
+    padding: 40px;
+  }
+
+  h1 {
+    font-size: 2.5em;
+    color: #ff4500;
+    animation: bounce 1s infinite alternate;
+  }
+
+  @keyframes bounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-15px); }
+  }
+
+  #pregunta {
+    font-size: 1.5em;
+    margin: 30px 0;
+    color: #0077cc;
+  }
+
+  .opcion {
+    display: inline-block;
+    margin: 10px;
+    padding: 15px 25px;
+    font-size: 1.2em;
+    background-color: #00cc66;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .opcion:hover {
+    background-color: #00994d;
+    transform: scale(1.1);
+  }
+
+  #timer {
+    font-size: 2em;
+    margin: 20px 0;
+    color: #cc0000;
+  }
+
+  #resultado {
+    font-size: 1.5em;
+    margin-top: 20px;
+    color: #0000cc;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 12px 24px;
+    font-size: 1em;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    background-color: #ff6600;
+    color: white;
+  }
+
+  button:hover {
+    background-color: #cc5200;
+  }
+</style>
+</head>
+<body>
+
+<h1>MiniJuego de Comunicación</h1>
+<div id="timer">10</div>
+<div id="pregunta">Presiona empezar para jugar</div>
+<div id="opciones"></div>
+<div id="resultado"></div>
+<button id="startBtn">Empezar Juego</button>
+
+<script>
+const preguntas = [
+    {
+        pregunta: "¿Cuál es un sinónimo de 'feliz'?",
+        opciones: ["Triste", "Contento", "Enojado", "Cansado"],
+        respuesta: "Contento"
+    },
+    {
+        pregunta: "Selecciona la palabra correctamente escrita:",
+        opciones: ["Hiba", "Iba", "Iva", "Hiva"],
+        respuesta: "Iba"
+    },
+    {
+        pregunta: "¿Cuál es un antónimo de 'grande'?",
+        opciones: ["Pequeño", "Enorme", "Gigante", "Alto"],
+        respuesta: "Pequeño"
+    },
+    {
+        pregunta: "Selecciona el sustantivo:",
+        opciones: ["Correr", "Feliz", "Mesa", "Rápido"],
+        respuesta: "Mesa"
+    },
+    {
+        pregunta: "¿Qué palabra es un verbo?",
+        opciones: ["Libro", "Saltar", "Casa", "Rojo"],
+        respuesta: "Saltar"
+    }
+];
+
+let preguntaIndex = 0;
+let tiempo = 10;
+let timerInterval;
+let puntaje = 0;
+
+const timerDisplay = document.getElementById('timer');
+const preguntaDisplay = document.getElementById('pregunta');
+const opcionesDiv = document.getElementById('opciones');
+const resultadoDisplay = document.getElementById('resultado');
+const startBtn = document.getElementById('startBtn');
+
+function mostrarPregunta() {
+    if (preguntaIndex >= preguntas.length) {
+        mostrarResultadoFinal();
+        return;
+    }
+
+    tiempo = 10;
+    timerDisplay.textContent = tiempo;
+    const p = preguntas[preguntaIndex];
+    preguntaDisplay.textContent = p.pregunta;
+    opcionesDiv.innerHTML = "";
+
+    p.opciones.forEach(opcion => {
+        const btn = document.createElement('div');
+        btn.className = "opcion";
+        btn.textContent = opcion;
+        btn.onclick = () => { evaluarRespuesta(opcion); };
+        opcionesDiv.appendChild(btn);
+    });
+
+    timerInterval = setInterval(() => {
+        tiempo--;
+        timerDisplay.textContent = tiempo;
+        if (tiempo <= 0) {
+            clearInterval(timerInterval);
+            preguntaIndex++;
+            mostrarPregunta();
+        }
+    }, 1000);
+}
+
+function evaluarRespuesta(opcion) {
+    clearInterval(timerInterval);
+    if (opcion === preguntas[preguntaIndex].respuesta) {
+        puntaje++;
+        alert("¡Correcto! 🎉");
+    } else {
+        alert(`Incorrecto 😢 La respuesta correcta era "${preguntas[preguntaIndex].respuesta}"`);
+    }
+    preguntaIndex++;
+    mostrarPregunta();
+}
+
+function mostrarResultadoFinal() {
+    preguntaDisplay.textContent = "Juego Terminado";
+    opcionesDiv.innerHTML = "";
+    resultadoDisplay.textContent = `Tu puntaje: ${puntaje} / ${preguntas.length}`;
+    startBtn.style.display = "inline-block";
+}
+
+startBtn.addEventListener('click', () => {
+    preguntaIndex = 0;
+    puntaje = 0;
+    resultadoDisplay.textContent = "";
+    startBtn.style.display = "none";
+    mostrarPregunta();
+});
+</script>
+
+</body>
+</html>
